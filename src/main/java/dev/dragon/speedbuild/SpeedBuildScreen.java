@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public final class SpeedBuildScreen extends Screen {
-    private static final int WIDTH = 340, HEIGHT = 342;
+    private static final int WIDTH = 340, HEIGHT = 360;
     private static final int TRACK_LEFT = 25, TRACK_RIGHT = WIDTH - 25;
     private int left, top;
     private int draggingSlider = -1;
@@ -48,6 +48,8 @@ public final class SpeedBuildScreen extends Screen {
                 left + 18, top + 319, SpeedBuildClient.CONFIG.smartTargetCheck ? 0xFF55E6A5 : 0xFF9AA0AA);
         context.drawTextWithShadow(textRenderer, "RANDOM CPS  " + (SpeedBuildClient.CONFIG.randomizeCps ? "ON" : "OFF"),
                 left + 185, top + 319, SpeedBuildClient.CONFIG.randomizeCps ? 0xFF55E6A5 : 0xFF9AA0AA);
+        context.drawTextWithShadow(textRenderer, "Drag to change; mouse wheel = 1-step precision",
+                left + 18, top + 341, 0xFF7F8A9D);
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -76,27 +78,30 @@ public final class SpeedBuildScreen extends Screen {
         int x2 = left + TRACK_RIGHT;
         int trackY = top + y + 25;
         int knobX = x1 + Math.round((x2 - x1) * ((value - min) / (float) (max - min)));
-        context.fill(x1, trackY - 2, x2, trackY + 2, 0xFF394252);
+        boolean hovered = mouseY >= top + y - 5 && mouseY <= trackY + 8
+                && mouseX >= x1 - 5 && mouseX <= x2 + 5;
+        context.fill(x1, trackY - 2, x2, trackY + 2, hovered ? 0xFF46536A : 0xFF394252);
         context.fill(x1, trackY - 2, knobX, trackY + 2, 0xFF55CFA0);
-        context.fill(knobX - 4, trackY - 5, knobX + 5, trackY + 6, 0xFFEAFBF4);
-        if (mouseY >= top + y - 5 && mouseY <= trackY + 8 && mouseX >= x1 - 5 && mouseX <= x2 + 5) {
-            context.fill(x1, trackY - 2, x2, trackY + 2, 0xFF46536A);
-            context.fill(x1, trackY - 2, knobX, trackY + 2, 0xFF55CFA0);
-            context.fill(knobX - 4, trackY - 5, knobX + 5, trackY + 6, 0xFFFFFFFF);
-        }
+        context.fill(knobX - 4, trackY - 5, knobX + 5, trackY + 6, hovered ? 0xFFFFFFFF : 0xFFEAFBF4);
+    }
+
+    private int sliderMin(int slider) {
+        return slider == 2 ? 1 : 0;
+    }
+
+    private int sliderMax(int slider) {
+        return switch (slider) { case 1 -> 4; case 2, 3 -> 100; default -> 1000; };
     }
 
     private int sliderValue(int slider, double mouseX) {
-        int min = switch (slider) { case 1 -> 0; case 2 -> 1; case 3 -> 0; default -> 0; };
-        int max = switch (slider) { case 1 -> 4; case 2 -> 100; case 3 -> 100; default -> 1000; };
-        int x1 = left + TRACK_LEFT;
-        int x2 = left + TRACK_RIGHT;
+        int min = sliderMin(slider), max = sliderMax(slider);
+        int x1 = left + TRACK_LEFT, x2 = left + TRACK_RIGHT;
         double fraction = Math.max(0.0, Math.min(1.0, (mouseX - x1) / (double) (x2 - x1)));
         return min + (int) Math.round(fraction * (max - min));
     }
 
-    private void setSlider(int slider, double mouseX) {
-        int value = sliderValue(slider, mouseX);
+    private void setSlider(int slider, int value) {
+        value = Math.max(sliderMin(slider), Math.min(sliderMax(slider), value));
         switch (slider) {
             case 1 -> SpeedBuildClient.CONFIG.delayTicks = value;
             case 2 -> SpeedBuildClient.CONFIG.targetCps = value;
@@ -106,11 +111,24 @@ public final class SpeedBuildScreen extends Screen {
         SpeedBuildClient.saveConfig();
     }
 
+    private void setSliderFromMouse(int slider, double mouseX) {
+        setSlider(slider, sliderValue(slider, mouseX));
+    }
+
+    private int sliderAt(double mouseX, double mouseY) {
+        int[] rows = {96, 151, 206, 261};
+        for (int i = 0; i < rows.length; i++) {
+            int y = rows[i];
+            if (mouseY >= top + y - 5 && mouseY <= top + y + 33
+                    && mouseX >= left + TRACK_LEFT - 5 && mouseX <= left + TRACK_RIGHT + 5) return i + 1;
+        }
+        return -1;
+    }
+
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         if (click.button() != 0) return super.mouseClicked(click, doubled);
-        double mouseX = click.x();
-        double mouseY = click.y();
+        double mouseX = click.x(), mouseY = click.y();
         int y = (int) mouseY - top;
 
         if (mouseX >= left + 14 && mouseX <= left + WIDTH - 14 && y >= 55 && y <= 82) {
@@ -118,15 +136,11 @@ public final class SpeedBuildScreen extends Screen {
             return true;
         }
 
-        int[] sliderRows = {96, 151, 206, 261};
-        for (int i = 0; i < sliderRows.length; i++) {
-            int rowY = sliderRows[i];
-            if (y >= rowY - 5 && y <= rowY + 38
-                    && mouseX >= left + TRACK_LEFT - 5 && mouseX <= left + TRACK_RIGHT + 5) {
-                draggingSlider = i + 1;
-                setSlider(draggingSlider, mouseX);
-                return true;
-            }
+        int slider = sliderAt(mouseX, mouseY);
+        if (slider != -1) {
+            draggingSlider = slider;
+            setSliderFromMouse(slider, mouseX);
+            return true;
         }
 
         if (y >= 308 && y <= 335) {
@@ -141,7 +155,7 @@ public final class SpeedBuildScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (draggingSlider != -1 && button == 0) {
-            setSlider(draggingSlider, mouseX);
+            setSliderFromMouse(draggingSlider, mouseX);
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -154,6 +168,22 @@ public final class SpeedBuildScreen extends Screen {
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        int slider = sliderAt(mouseX, mouseY);
+        if (slider != -1 && verticalAmount != 0) {
+            int current = switch (slider) {
+                case 1 -> SpeedBuildClient.CONFIG.delayTicks;
+                case 2 -> SpeedBuildClient.CONFIG.targetCps;
+                case 3 -> SpeedBuildClient.CONFIG.responseDelayMs;
+                default -> SpeedBuildClient.CONFIG.confirmTimeoutMs;
+            };
+            setSlider(slider, current + (verticalAmount > 0 ? 1 : -1));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
