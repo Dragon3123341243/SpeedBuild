@@ -68,7 +68,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
         if (!enabled || client.player == null || client.world == null || client.interactionManager == null) return false;
         if (client.currentScreen != null || !client.options.useKey.isPressed()) return false;
         if (client.player.isUsingItem()) return false;
-        return !CONFIG.onlyBlocks || client.player.getMainHandStack().getItem() instanceof BlockItem;
+        return client.player.getMainHandStack().getItem() instanceof BlockItem;
     }
 
     /** Gate the vanilla placement call; vanilla still performs the real interaction and packet. */
