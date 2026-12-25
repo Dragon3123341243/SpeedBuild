@@ -17,7 +17,7 @@ public final class PlacementTracker {
     private final Map<PlacementKey, Long> pending = new HashMap<>();
 
     public boolean isPending(BlockPos pos, Direction side, long now, long timeoutMs) {
-        if (timeoutMs <= 0) return false;
+        if (timeoutMs <= 0) { pending.clear(); return false; }
         prune(now, timeoutMs);
         Long sentAt = pending.get(new PlacementKey(pos.asLong(), side));
         return sentAt != null && now - sentAt < timeoutMs;
