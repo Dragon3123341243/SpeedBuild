@@ -96,7 +96,8 @@ public final class SpeedBuildClient implements ClientModInitializer {
                 && TRACKER.isPending(placementPos, hit.getSide(), now, CONFIG.confirmTimeoutMs)) return false;
 
         lastPlaceTick = clientTick;
-        if (CONFIG.preventGhostSpam) TRACKER.mark(placementPos, hit.getSide(), now);
+        if (CONFIG.preventGhostSpam && CONFIG.smartTargetCheck && CONFIG.confirmTimeoutMs > 0)
+            TRACKER.mark(placementPos, hit.getSide(), now);
         nextAllowedPlaceMs = now + minimumIntervalMs;
         return true;
     }
