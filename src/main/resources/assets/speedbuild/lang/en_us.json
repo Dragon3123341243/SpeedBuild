@@ -1,5 +1,5 @@
 {
-  "key.category.speedbuild": "SpeedBuild",
-  "key.speedbuild.toggle": "Toggle SpeedBuild",
-  "key.speedbuild.menu": "Open SpeedBuild Menu"
+  "key.category.speedbuild": "Fast Builder",
+  "key.speedbuild.toggle": "Toggle Fast Builder",
+  "key.speedbuild.menu": "Open Fast Builder Menu"
 }
