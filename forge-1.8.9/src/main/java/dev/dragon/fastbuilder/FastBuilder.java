@@ -35,9 +35,9 @@ public class FastBuilder {
         config = new Configuration(event.getSuggestedConfigurationFile());
         config.load();
         enabled = config.get("General", "enabled", false).getBoolean(false);
-        targetCps = config.get("General", "targetCps", 12, 1, 100).getInt(12);
-        responseDelayMs = config.get("General", "responseDelayMs", 0, 0, 100).getInt(0);
-        placementDelayTicks = config.get("General", "placementDelayTicks", 0, 0, 4).getInt(0);
+        targetCps = config.get("General", "targetCps", "12").getInt(12);
+        responseDelayMs = config.get("General", "responseDelayMs", "0").getInt(0);
+        placementDelayTicks = config.get("General", "placementDelayTicks", "0").getInt(0);
         randomCps = config.get("General", "randomCps", false).getBoolean(false);
         config.save();
     }
@@ -109,9 +109,9 @@ public class FastBuilder {
     public static void saveSettings() {
         if (config == null) return;
         config.get("General", "enabled", false).set(enabled);
-        config.get("General", "targetCps", 12, 1, 100).set(targetCps);
-        config.get("General", "responseDelayMs", 0, 0, 100).set(responseDelayMs);
-        config.get("General", "placementDelayTicks", 0, 0, 4).set(placementDelayTicks);
+        config.get("General", "targetCps", "12").set(targetCps);
+        config.get("General", "responseDelayMs", "0").set(responseDelayMs);
+        config.get("General", "placementDelayTicks", "0").set(placementDelayTicks);
         config.get("General", "randomCps", false).set(randomCps);
         config.save();
     }
