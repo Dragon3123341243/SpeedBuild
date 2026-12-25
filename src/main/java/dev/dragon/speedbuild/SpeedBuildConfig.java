@@ -27,9 +27,9 @@ public final class SpeedBuildConfig {
 
     public void normalize() {
         delayTicks = clamp(delayTicks, 0, 4);
-        targetCps = clamp(targetCps, 1, 20);
-        responseDelayMs = clamp(responseDelayMs, 0, 80);
-        confirmTimeoutMs = clamp(confirmTimeoutMs, 50, 1000);
+        targetCps = clamp(targetCps, 1, 100);
+        responseDelayMs = clamp(responseDelayMs, 0, 100);
+        confirmTimeoutMs = clamp(confirmTimeoutMs, 0, 1000);
     }
 
     public static SpeedBuildConfig load() {
