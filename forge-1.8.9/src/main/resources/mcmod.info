@@ -1,0 +1,15 @@
+[
+  {
+    "modid": "fastbuilder",
+    "name": "Fast Builder",
+    "description": "A configurable client-side block placement helper for Minecraft 1.8.9.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://github.com/Dragon3123341243/SpeedBuild",
+    "authorList": ["Dragon"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
