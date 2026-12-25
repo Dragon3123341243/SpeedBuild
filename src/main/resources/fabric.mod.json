@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "speedbuild",
   "version": "${version}",
-  "name": "SpeedBuild",
+  "name": "Fast Builder",
   "description": "A lightweight client-side block placement helper with a compact PvP settings screen.",
   "authors": ["Dragon"],
   "contact": { "sources": "https://github.com/Dragon3123341243/SpeedBuild" },
