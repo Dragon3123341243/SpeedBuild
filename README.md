@@ -1,4 +1,4 @@
-# SpeedBuild
+# Fast Builder
 
 Client-side Fabric mod for Minecraft **1.21.11**, Java 21 and Yarn mappings.
 
@@ -11,12 +11,12 @@ Client-side Fabric mod for Minecraft **1.21.11**, Java 21 and Yarn mappings.
 - Compact PvP settings screen and HUD status.
 
 ## Build
-Install JDK 21 and Gradle, then run `gradle build`. The jar is in `build/libs/`.
+Install JDK 21 and Gradle, then run `gradle build`. The jar is in `build/libs/` and is named `fast-builder-1.0.0.jar`.
 
 ## Controls
-- `R`: Toggle SpeedBuild.
+- `R`: Toggle Fast Builder.
 - `Right Shift`: Open menu.
-- Both keys can be reassigned in Options → Controls → Key Binds → SpeedBuild.
+- Both keys can be reassigned in Options → Controls → Key Binds → Fast Builder.
 
 ## Config
 Generated at `config/accurate_fastbuild.json`.
