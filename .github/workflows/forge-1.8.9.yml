@@ -1,0 +1,37 @@
+name: Build Fast Builder Forge 1.8.9
+
+on:
+  push:
+    paths:
+      - 'legacy/forge-1.8.9/**'
+      - '.github/workflows/forge-1.8.9.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Set up Gradle 2.14.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '2.14.1'
+
+      - name: Build Forge 1.8.9 mod
+        working-directory: legacy/forge-1.8.9
+        run: gradle build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fast-Builder-Forge-1.8.9
+          path: legacy/forge-1.8.9/build/libs/*.jar
+          if-no-files-found: error
