@@ -1,4 +1,4 @@
-name: Build SpeedBuild JAR
+name: Build Fast Builder JAR
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SpeedBuild-1.21.11
+          name: Fast-Builder-1.21.11
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
