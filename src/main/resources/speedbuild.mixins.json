@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.dragon.speedbuild.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["MinecraftClientMixin", "ClientPlayNetworkHandlerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
