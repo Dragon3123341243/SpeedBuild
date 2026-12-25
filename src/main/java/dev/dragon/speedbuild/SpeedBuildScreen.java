@@ -153,21 +153,21 @@ public final class SpeedBuildScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (draggingSlider != -1 && button == 0) {
-            setSliderFromMouse(draggingSlider, mouseX);
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        if (draggingSlider != -1 && click.button() == 0) {
+            setSliderFromMouse(draggingSlider, click.x());
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.mouseDragged(click, deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && draggingSlider != -1) {
+    public boolean mouseReleased(Click click) {
+        if (click.button() == 0 && draggingSlider != -1) {
             draggingSlider = -1;
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(click);
     }
 
     @Override
