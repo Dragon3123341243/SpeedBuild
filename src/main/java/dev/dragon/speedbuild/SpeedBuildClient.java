@@ -84,6 +84,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
         if (!targetKey.equals(currentTarget)) {
             currentTarget = targetKey;
             targetChangedAt = now;
+            TRACKER.clear();
         }
         if (CONFIG.smartTargetCheck && now - targetChangedAt < CONFIG.responseDelayMs) return false;
         if (clientTick - lastPlaceTick < CONFIG.delayTicks) return false;
