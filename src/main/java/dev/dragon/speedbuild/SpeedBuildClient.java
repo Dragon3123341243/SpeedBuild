@@ -44,7 +44,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(SpeedBuildClient::onClientTick);
         HudElementRegistry.addLast(Identifier.of(MOD_ID, "status"), (context, tickCounter) -> renderHud(context));
-        LOGGER.info("SpeedBuild initialized (default state: {})", enabled ? "ON" : "OFF");
+        LOGGER.info("Fast Builder initialized (default state: {})", enabled ? "ON" : "OFF");
     }
 
     private static void onClientTick(MinecraftClient client) {
@@ -109,7 +109,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
     private static void renderHud(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!CONFIG.showHudText || client.player == null || client.options.hudHidden) return;
-        String label = "SpeedBuild " + (enabled ? "ON" : "OFF");
+        String label = "Fast Builder " + (enabled ? "ON" : "OFF");
         int color = enabled ? 0xFF55E6A5 : 0xFF9AA0AA;
         int x = 8, y = 8;
         context.fill(x - 4, y - 3, x + client.textRenderer.getWidth(label) + 7, y + 13, 0xB812141A);
@@ -122,7 +122,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
         TRACKER.clear();
         MinecraftClient client = MinecraftClient.getInstance();
         if (CONFIG.showActionBarOnToggle && client.player != null) {
-            client.player.sendMessage(Text.literal("SpeedBuild: " + (enabled ? "§aON" : "§cOFF")), true);
+            client.player.sendMessage(Text.literal("Fast Builder: " + (enabled ? "§aON" : "§cOFF")), true);
         }
     }
 
