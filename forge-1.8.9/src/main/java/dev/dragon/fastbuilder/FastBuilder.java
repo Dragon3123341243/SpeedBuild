@@ -1,0 +1,93 @@
+package dev.dragon.fastbuilder;
+
+import cpw.mods.fml.client.registry.ClientRegistry;
+import cpw.mods.fml.common.Mod;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraftforge.common.MinecraftForge;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
+@Mod(modid = FastBuilder.MODID, name = "Fast Builder", version = "1.0.0", clientSideOnly = true, acceptableRemoteVersions = "*")
+public class FastBuilder {
+    public static final String MODID = "fastbuilder";
+    private static KeyBinding toggleKey;
+    private static KeyBinding menuKey;
+    private static boolean enabled = false;
+    private static long nextPlaceAt = 0L;
+    private static int targetCps = 12;
+    private static int responseDelayMs = 0;
+    private static int placementDelayTicks = 0;
+    private static int tickCounter = 0;
+    private static int lastPlacementTick = -1000;
+    private static boolean randomCps = false;
+
+    @Mod.EventHandler
+    public void init(FMLInitializationEvent event) {
+        toggleKey = new KeyBinding("key.fastbuilder.toggle", Keyboard.KEY_R, "key.categories.fastbuilder");
+        menuKey = new KeyBinding("key.fastbuilder.menu", Keyboard.KEY_RSHIFT, "key.categories.fastbuilder");
+        ClientRegistry.registerKeyBinding(toggleKey);
+        ClientRegistry.registerKeyBinding(menuKey);
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent
+    public void onRenderTick(TickEvent.RenderTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null || mc.theWorld == null) return;
+
+        while (toggleKey.isPressed()) {
+            enabled = !enabled;
+            nextPlaceAt = 0L;
+            mc.thePlayer.addChatMessage(new net.minecraft.util.ChatComponentText(
+                    "Fast Builder: " + (enabled ? "§aON" : "§cOFF")));
+        }
+        while (menuKey.isPressed()) {
+            if (mc.currentScreen == null) mc.displayGuiScreen(new FastBuilderScreen());
+        }
+
+        if (!enabled || mc.currentScreen != null || !Mouse.isButtonDown(1)) return;
+        if (mc.thePlayer.isUsingItem() || !(mc.thePlayer.getHeldItem() != null
+                && mc.thePlayer.getHeldItem().getItem() instanceof ItemBlock)) return;
+
+        long now = System.currentTimeMillis();
+        int cps = targetCps;
+        if (randomCps) cps = Math.max(1, Math.min(100, cps + (int)(Math.random() * 5) - 2));
+        long interval = Math.max((1000L + cps - 1L) / cps, responseDelayMs);
+        if (now < nextPlaceAt) return;
+        if (placementDelayTicks > 0 && tickCounter - lastPlacementTick < placementDelayTicks) return;
+
+        MovingObjectPosition hit = mc.objectMouseOver;
+        if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) return;
+        if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem(),
+                hit.getBlockPos(), hit.sideHit, hit.hitVec)) {
+            mc.thePlayer.swingItem();
+            lastPlacementTick = tickCounter;
+            nextPlaceAt = now + interval;
+            mc.rightClickDelayTimer = 0;
+        }
+    }
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) tickCounter++;
+    }
+
+    public static boolean isEnabled() { return enabled; }
+    public static int getTargetCps() { return targetCps; }
+    public static int getResponseDelayMs() { return responseDelayMs; }
+    public static int getPlacementDelayTicks() { return placementDelayTicks; }
+    public static boolean isRandomCps() { return randomCps; }
+
+    public static void setEnabled(boolean value) { enabled = value; }
+    public static void setTargetCps(int value) { targetCps = Math.max(1, Math.min(100, value)); }
+    public static void setResponseDelayMs(int value) { responseDelayMs = Math.max(0, Math.min(100, value)); }
+    public static void setPlacementDelayTicks(int value) { placementDelayTicks = Math.max(0, Math.min(4, value)); }
+    public static void setRandomCps(boolean value) { randomCps = value; }
+}
