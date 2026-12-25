@@ -70,7 +70,6 @@ public class FastBuilder {
             mc.thePlayer.swingItem();
             lastPlacementTick = tickCounter;
             nextPlaceAt = now + interval;
-            mc.rightClickDelayTimer = 0;
         }
     }
 
