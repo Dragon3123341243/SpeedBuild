@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "speedbuild",
+  "version": "${version}",
+  "name": "SpeedBuild",
+  "description": "A lightweight client-side block placement helper with a compact PvP settings screen.",
+  "authors": ["Dragon"],
+  "contact": { "sources": "https://github.com/Dragon3123341243/SpeedBuild" },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.dragon.speedbuild.SpeedBuildClient"] },
+  "mixins": ["speedbuild.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.5",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
