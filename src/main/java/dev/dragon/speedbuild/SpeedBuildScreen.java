@@ -1,6 +1,7 @@
 package dev.dragon.speedbuild;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
@@ -59,9 +60,12 @@ public final class SpeedBuildScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        if (mouseX < left + 14 || mouseX > left + WIDTH - 14) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+        if (button != 0) return super.mouseClicked(click, doubled);
+        if (mouseX < left + 14 || mouseX > left + WIDTH - 14) return super.mouseClicked(click, doubled);
         int y = (int) mouseY - top;
 
         if (y >= 55 && y <= 82) {
@@ -78,7 +82,7 @@ public final class SpeedBuildScreen extends Screen {
             if (mouseX < left + WIDTH / 2) SpeedBuildClient.CONFIG.smartTargetCheck = !SpeedBuildClient.CONFIG.smartTargetCheck;
             else SpeedBuildClient.CONFIG.randomizeCps = !SpeedBuildClient.CONFIG.randomizeCps;
         } else {
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(click, doubled);
         }
         SpeedBuildClient.saveConfig();
         return true;
