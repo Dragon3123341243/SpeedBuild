@@ -1,27 +1,44 @@
 # Fast Builder
 
-Client-side Fabric mod for Minecraft **1.21.11**, Java 21 and Yarn mappings.
+Fast Builder is an independent, client-side Fabric mod for Minecraft Java Edition 1.21.11. It provides configurable block-placement pacing controls and a small settings screen.
 
 ## Features
-- Toggleable block-only fast placement (default OFF).
+- Toggleable block-placement helper (disabled by default).
 - Rebindable toggle and menu keys.
-- Vanilla block interaction remains responsible for placement and packet creation.
-- Configurable tick delay, CPS cap, optional ±2 CPS jitter and target response delay.
-- Anti-Ghost tracker released by server block-update packets or timeout.
-- Compact PvP settings screen and HUD status.
+- Configurable tick delay, target CPS limit, optional CPS variation and response delay.
+- Anti-Ghost placement tracker based on server block-update packets and a configurable timeout.
+- Compact settings screen and status HUD.
 
-## Build
-Install JDK 21 and Gradle, then run `gradle build`. The jar is in `build/libs/` and is named `fast-builder-1.0.0.jar`.
+## Requirements
+- Minecraft Java Edition 1.21.11
+- Java 21
+- Fabric Loader
+- Fabric API
+
+Fabric Loader, Fabric API, Minecraft and other third-party components are separate projects and remain subject to their own terms and licenses. Fast Builder does not relicense or claim ownership of them.
 
 ## Controls
 - `R`: Toggle Fast Builder.
-- `Right Shift`: Open menu.
+- `Right Shift`: Open the settings screen.
 - Both keys can be reassigned in Options → Controls → Key Binds → Fast Builder.
 
-## Config
-Generated at `config/accurate_fastbuild.json`.
+## Configuration
+The configuration is generated at `config/accurate_fastbuild.json`.
 
-For a laggy server, test `delayTicks: 2` and `confirmTimeoutMs: 180` or `250`. A higher timeout prevents duplicate attempts for longer, but may make bridging feel slower.
+## Multiplayer and server rules
+Fast Builder changes the client-side pacing of block-placement attempts while the player holds the use button. This can affect gameplay and may be prohibited by individual multiplayer servers or tournaments. Check the rules of each server before using it. The author does not guarantee that a server will allow the mod, accept its placement rate, or prevent penalties for its use.
 
-## Important
-This is a client-side placement-rate helper, not a server bypass. The server still validates reach, collision, placement rules, inventory and allowed click rate. It cannot force a server to accept faster placements or guarantee zero rollbacks. Use only where the server rules allow it.
+The mod does not provide a server-side bypass or guarantee that placement attempts will be accepted. The server remains authoritative over placement validation.
+
+## Copyright and permissions
+Fast Builder is distributed as **All Rights Reserved** for the original project materials to the extent those materials are protected by applicable law. No permission is granted to redistribute, rebrand, publish modified copies, or incorporate the project into another distribution outside the permissions expressly granted by the hosting platform or by the rights holder in writing.
+
+The All Rights Reserved notice does not apply to third-party components, which retain their own licenses. It also does not create copyright in material that is not eligible for protection under applicable law.
+
+## Generative-AI disclosure
+Generative AI tools were used during development to assist with portions of the source code and project documentation. The project maintainer remains responsible for reviewing, testing and deciding what is included. This notice is not a claim that every part of the project is exclusively human-authored or copyright-protected.
+
+## Trademark and disclaimer
+Fast Builder is an independent, unofficial project. It is not affiliated with, endorsed by, sponsored by, or approved by Mojang Studios or Microsoft. Minecraft is a trademark of Microsoft Corporation.
+
+The software is provided "as is", without warranties or guarantees, to the extent permitted by applicable law. Use it at your own risk and comply with the laws and platform/server rules that apply where you use it.
