@@ -93,10 +93,10 @@ public final class SpeedBuildClient implements ClientModInitializer {
         // Keep pending destinations even when the player changes their aim.
         // This prevents rapid duplicate attempts at the same unconfirmed block.
         if (CONFIG.preventGhostSpam && CONFIG.smartTargetCheck
-                && TRACKER.isPending(placementPos, now, CONFIG.confirmTimeoutMs)) return false;
+                && TRACKER.isPending(placementPos, hit.getSide(), now, CONFIG.confirmTimeoutMs)) return false;
 
         lastPlaceTick = clientTick;
-        if (CONFIG.preventGhostSpam) TRACKER.mark(placementPos, now);
+        if (CONFIG.preventGhostSpam) TRACKER.mark(placementPos, hit.getSide(), now);
         nextAllowedPlaceMs = now + minimumIntervalMs;
         return true;
     }
