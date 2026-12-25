@@ -13,7 +13,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,8 +30,6 @@ public final class SpeedBuildClient implements ClientModInitializer {
     private static boolean enabled;
     private static long clientTick;
     private static long lastPlaceTick = Long.MIN_VALUE / 2;
-    private static long targetChangedAt;
-    private static String currentTarget = "";
     private static long nextAllowedPlaceMs;
 
     @Override
@@ -52,9 +49,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
 
     private static void onClientTick(MinecraftClient client) {
         clientTick++;
-        while (toggleKey.wasPressed()) {
-            setEnabledFromMenu(!enabled);
-        }
+        while (toggleKey.wasPressed()) setEnabledFromMenu(!enabled);
         while (menuKey.wasPressed()) {
             if (client.currentScreen == null) client.setScreen(new SpeedBuildScreen());
         }
@@ -71,32 +66,38 @@ public final class SpeedBuildClient implements ClientModInitializer {
         return client.player.getMainHandStack().getItem() instanceof BlockItem;
     }
 
-    /** Gate the vanilla placement call; vanilla still performs the real interaction and packet. */
+    /**
+     * Lets vanilla perform the actual placement. SpeedBuild only gates the call;
+     * it does not manufacture packets or bypass server-side placement checks.
+     */
     public static boolean allowVanillaPlacement(MinecraftClient client) {
         if (!shouldHandle(client)) return true;
         if (!(client.crosshairTarget instanceof BlockHitResult hit)) return false;
 
         long now = System.currentTimeMillis();
         BlockPos placementPos = hit.getBlockPos().offset(hit.getSide());
-        Direction side = hit.getSide();
-        String targetKey = hit.getBlockPos().asLong() + ":" + side.name();
 
-        if (!targetKey.equals(currentTarget)) {
-            currentTarget = targetKey;
-            targetChangedAt = now;
-            TRACKER.clear();
+        // Placement delay is an additional tick-based limiter (0 disables it).
+        if (CONFIG.delayTicks > 0 && clientTick - lastPlaceTick < CONFIG.delayTicks) return false;
+
+        // CPS and response delay are both minimum intervals. A zero response
+        // delay means CPS alone controls pacing.
+        int cps = CONFIG.targetCps;
+        if (CONFIG.randomizeCps) {
+            cps = Math.max(1, Math.min(100, cps + ThreadLocalRandom.current().nextInt(-2, 3)));
         }
-        if (CONFIG.smartTargetCheck && now - targetChangedAt < CONFIG.responseDelayMs) return false;
-        if (clientTick - lastPlaceTick < CONFIG.delayTicks) return false;
+        long cpsIntervalMs = (1000L + cps - 1L) / cps;
+        long minimumIntervalMs = Math.max(cpsIntervalMs, CONFIG.responseDelayMs);
         if (now < nextAllowedPlaceMs) return false;
-        if (CONFIG.preventGhostSpam && TRACKER.isPending(placementPos, side, now, CONFIG.confirmTimeoutMs)) return false;
+
+        // Keep pending destinations even when the player changes their aim.
+        // This prevents rapid duplicate attempts at the same unconfirmed block.
+        if (CONFIG.preventGhostSpam && CONFIG.smartTargetCheck
+                && TRACKER.isPending(placementPos, now, CONFIG.confirmTimeoutMs)) return false;
 
         lastPlaceTick = clientTick;
-        if (CONFIG.preventGhostSpam) TRACKER.mark(placementPos, side, now);
-
-        int cps = CONFIG.targetCps;
-        if (CONFIG.randomizeCps) cps = Math.max(1, Math.min(20, cps + ThreadLocalRandom.current().nextInt(-2, 3)));
-        nextAllowedPlaceMs = now + Math.max(50L, 1000L / cps);
+        if (CONFIG.preventGhostSpam) TRACKER.mark(placementPos, now);
+        nextAllowedPlaceMs = now + minimumIntervalMs;
         return true;
     }
 
