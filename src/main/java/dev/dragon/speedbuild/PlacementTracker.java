@@ -1,30 +1,33 @@
 package dev.dragon.speedbuild;
 
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
+/**
+ * Keeps a short lock for each destination until the server confirms the block
+ * or the configured timeout expires. A camera/target change must not erase it.
+ */
 public final class PlacementTracker {
-    private record PlacementKey(long pos, Direction side) {}
-    private final Map<PlacementKey, Long> pending = new HashMap<>();
+    private final Map<Long, Long> pending = new HashMap<>();
 
-    public boolean isPending(BlockPos pos, Direction side, long now, long timeoutMs) {
+    public boolean isPending(BlockPos pos, long now, long timeoutMs) {
+        if (timeoutMs <= 0) return false;
         prune(now, timeoutMs);
-        Long sentAt = pending.get(new PlacementKey(pos.asLong(), side));
+        Long sentAt = pending.get(pos.asLong());
         return sentAt != null && now - sentAt < timeoutMs;
     }
 
-    public void mark(BlockPos pos, Direction side, long now) {
-        pending.put(new PlacementKey(pos.asLong(), side), now);
+    public void mark(BlockPos pos, long now) {
+        if (pending.size() > 256) pending.clear();
+        pending.put(pos.asLong(), now);
     }
 
     /** Called only for a server block-update packet, never for local prediction. */
     public void confirm(BlockPos pos) {
-        long packed = pos.asLong();
-        pending.keySet().removeIf(key -> key.pos() == packed);
+        pending.remove(pos.asLong());
     }
 
     public void clear() {
@@ -32,7 +35,7 @@ public final class PlacementTracker {
     }
 
     private void prune(long now, long timeoutMs) {
-        Iterator<Map.Entry<PlacementKey, Long>> iterator = pending.entrySet().iterator();
+        Iterator<Map.Entry<Long, Long>> iterator = pending.entrySet().iterator();
         while (iterator.hasNext()) {
             if (now - iterator.next().getValue() >= timeoutMs) iterator.remove();
         }
