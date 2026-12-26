@@ -1,4 +1,4 @@
-name: Build Fast Builder JAR
+name: Build Dragon Speed Placer JAR
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Fast-Builder-1.21.11
+          name: Dragon-Speed-Placer-1.21.11
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
