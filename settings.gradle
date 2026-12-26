@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Fast Builder"
+rootProject.name = "Dragon Speed Placer"
