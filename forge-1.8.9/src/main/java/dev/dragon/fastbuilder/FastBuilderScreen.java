@@ -13,17 +13,14 @@ public class FastBuilderScreen extends GuiScreen {
     public void initGui() {
         buttonList.clear();
         int y = height / 2 + 55;
-        buttonList.add(new GuiButton(0, width / 2 - 154, y, 100, 20,
+        buttonList.add(new GuiButton(0, width / 2 - 104, y, 100, 20,
                 "Builder: " + (FastBuilder.isEnabled() ? "ON" : "OFF")));
-        buttonList.add(new GuiButton(1, width / 2 - 50, y, 100, 20,
-                "Random CPS: " + (FastBuilder.isRandomCps() ? "ON" : "OFF")));
-        buttonList.add(new GuiButton(2, width / 2 + 54, y, 100, 20, "Done"));
+        buttonList.add(new GuiButton(2, width / 2 + 4, y, 100, 20, "Done"));
     }
 
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button.id == 0) FastBuilder.setEnabled(!FastBuilder.isEnabled());
-        if (button.id == 1) FastBuilder.setRandomCps(!FastBuilder.isRandomCps());
         if (button.id == 2) {
             FastBuilder.saveSettings();
             mc.displayGuiScreen(null);
@@ -41,7 +38,7 @@ public class FastBuilderScreen extends GuiScreen {
                 width / 2, height / 2 - 87, 0xAABBDD);
 
         int left = width / 2 - SLIDER_WIDTH / 2;
-        drawSlider(left, height / 2 - 55, "Target CPS", FastBuilder.getTargetCps(), 1, 100);
+        drawSlider(left, height / 2 - 55, "Target CPS", FastBuilder.getTargetCps(), 1, 30);
         drawSlider(left, height / 2 - 5, "Response delay", FastBuilder.getResponseDelayMs(), 0, 100);
         drawSlider(left, height / 2 + 45, "Placement delay (ticks)", FastBuilder.getPlacementDelayTicks(), 0, 4);
 
@@ -91,7 +88,7 @@ public class FastBuilderScreen extends GuiScreen {
         int left = width / 2 - SLIDER_WIDTH / 2;
         double amount = Math.max(0.0D, Math.min(1.0D, (mouseX - left) / (double)SLIDER_WIDTH));
         if (draggingSlider == 0) {
-            FastBuilder.setTargetCps(1 + (int)Math.round(amount * 99));
+            FastBuilder.setTargetCps(1 + (int)Math.round(amount * 29));
         } else if (draggingSlider == 1) {
             FastBuilder.setResponseDelayMs((int)Math.round(amount * 100));
         } else if (draggingSlider == 2) {
