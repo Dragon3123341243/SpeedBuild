@@ -14,7 +14,7 @@ public class FastBuilderScreen extends GuiScreen {
         buttonList.clear();
         int y = height / 2 + 55;
         buttonList.add(new GuiButton(0, width / 2 - 104, y, 100, 20,
-                "Builder: " + (FastBuilder.isEnabled() ? "ON" : "OFF")));
+                "Dragon Speed Placer: " + (FastBuilder.isEnabled() ? "ON" : "OFF")));
         buttonList.add(new GuiButton(2, width / 2 + 4, y, 100, 20, "Done"));
     }
 
@@ -33,7 +33,7 @@ public class FastBuilderScreen extends GuiScreen {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
-        drawCenteredString(fontRendererObj, "FAST BUILDER", width / 2, height / 2 - 105, 0xFFFFFF);
+        drawCenteredString(fontRendererObj, "DRAGON SPEED PLACER", width / 2, height / 2 - 105, 0xFFFFFF);
         drawCenteredString(fontRendererObj, "Forge 1.8.9  |  Hold right mouse button to build",
                 width / 2, height / 2 - 87, 0xAABBDD);
 
