@@ -1,4 +1,4 @@
-name: Build Fast Builder Forge 1.8.9
+name: Build Dragon Speed Placer Forge 1.8.9
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Fast-Builder-1.8.9-Forge
+          name: Dragon-Speed-Placer-1.8.9-Forge
           path: forge-1.8.9/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
