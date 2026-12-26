@@ -12,7 +12,7 @@ public final class SpeedBuildScreen extends Screen {
     private int draggingSlider = -1;
 
     public SpeedBuildScreen() {
-        super(Text.literal("Fast Builder"));
+        super(Text.literal("Dragon Speed Placer"));
     }
 
     @Override
@@ -29,10 +29,10 @@ public final class SpeedBuildScreen extends Screen {
         context.fill(left + 1, top + 1, left + WIDTH - 1, top + 43, 0xFF1B202B);
         context.fill(left + 16, top + 42, left + WIDTH - 16, top + 43, 0xFF343C4D);
 
-        context.drawTextWithShadow(textRenderer, "FAST BUILDER", left + 18, top + 12, 0xFFF2F5FA);
+        context.drawTextWithShadow(textRenderer, "DRAGON SPEED PLACER", left + 18, top + 12, 0xFFF2F5FA);
         context.drawTextWithShadow(textRenderer, "BEDWARS  /  PLACEMENT CONTROL", left + 18, top + 27, 0xFF8F9AAF);
 
-        row(context, mouseX, mouseY, 0, 55, "Fast Builder", isEnabledLabel(),
+        row(context, mouseX, mouseY, 0, 55, "Dragon Speed Placer", isEnabledLabel(),
                 SpeedBuildClient.isEnabled() ? 0xFF1E765B : 0xFF343B49);
 
         slider(context, mouseX, mouseY, 1, 96, "Placement Delay", SpeedBuildClient.CONFIG.delayTicks,
