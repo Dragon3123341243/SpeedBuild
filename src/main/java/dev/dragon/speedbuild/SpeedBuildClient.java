@@ -17,8 +17,6 @@ import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 public final class SpeedBuildClient implements ClientModInitializer {
     public static final String MOD_ID = "speedbuild";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -80,12 +78,8 @@ public final class SpeedBuildClient implements ClientModInitializer {
         // Placement delay is an additional tick-based limiter (0 disables it).
         if (CONFIG.delayTicks > 0 && clientTick - lastPlaceTick < CONFIG.delayTicks) return false;
 
-        // CPS and response delay are both minimum intervals. A zero response
-        // delay means CPS alone controls pacing.
-        int cps = CONFIG.targetCps;
-        if (CONFIG.randomizeCps) {
-            cps = Math.max(1, Math.min(100, cps + ThreadLocalRandom.current().nextInt(-2, 3)));
-        }
+        // Target CPS and response delay are minimum intervals.
+        int cps = Math.max(1, Math.min(30, CONFIG.targetCps));
         long cpsIntervalMs = (1000L + cps - 1L) / cps;
         long minimumIntervalMs = Math.max(cpsIntervalMs, CONFIG.responseDelayMs);
         if (now < nextAllowedPlaceMs) return false;
