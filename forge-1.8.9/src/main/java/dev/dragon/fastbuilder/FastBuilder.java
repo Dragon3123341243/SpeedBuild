@@ -32,7 +32,6 @@ public class FastBuilder {
     private static int placementDelayTicks = 0;
     private static int tickCounter = 0;
     private static int lastPlacementTick = -1000;
-    private static boolean randomCps = false;
 
     // Height is captured when the builder is enabled and kept for the whole bridge.
     private static int bridgeY = Integer.MIN_VALUE;
@@ -42,11 +41,10 @@ public class FastBuilder {
         config = new Configuration(event.getSuggestedConfigurationFile());
         config.load();
         enabled = config.get("General", "enabled", false).getBoolean(false);
-        targetCps = config.get("General", "targetCps", "12").getInt(12);
-        responseDelayMs = config.get("General", "responseDelayMs", "0").getInt(0);
-        placementDelayTicks = config.get("General", "placementDelayTicks", "0").getInt(0);
-        randomCps = config.get("General", "randomCps", false).getBoolean(false);
-        config.save();
+        targetCps = clamp(config.get("General", "targetCps", 12).getInt(12), 1, 30);
+        responseDelayMs = clamp(config.get("General", "responseDelayMs", 0).getInt(0), 0, 100);
+        placementDelayTicks = clamp(config.get("General", "placementDelayTicks", 0).getInt(0), 0, 4);
+        saveSettings();
     }
 
     @Mod.EventHandler
@@ -81,8 +79,7 @@ public class FastBuilder {
                 && mc.thePlayer.getHeldItem().getItem() instanceof ItemBlock)) return;
 
         long now = System.currentTimeMillis();
-        int cps = targetCps;
-        if (randomCps) cps = Math.max(1, Math.min(100, cps + (int)(Math.random() * 5) - 2));
+        int cps = clamp(targetCps, 1, 30);
         long interval = Math.max((1000L + cps - 1L) / cps, responseDelayMs);
         if (now < nextPlaceAt) return;
         if (placementDelayTicks > 0 && tickCounter - lastPlacementTick < placementDelayTicks) return;
@@ -94,47 +91,41 @@ public class FastBuilder {
     }
 
     /**
-     * Places only into the fixed bridge layer. The clicked face must be horizontal;
-     * the support block is resolved at bridgeY so a higher/lower crosshair hit
-     * cannot make the bridge climb.
+     * Uses only the block face actually hit by the player's crosshair.
+     * The clicked support block must be on bridgeY; the click vector is the
+     * real ray-trace hit vector, never a synthesized position.
      */
     private boolean tryPlaceHorizontal(Minecraft mc) {
         MovingObjectPosition hit = mc.objectMouseOver;
         if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) return false;
+        if (hit.getBlockPos() == null || hit.hitVec == null || hit.sideHit == null) return false;
         if (hit.sideHit == EnumFacing.UP || hit.sideHit == EnumFacing.DOWN) return false;
 
         if (bridgeY == Integer.MIN_VALUE) {
             bridgeY = MathHelper.floor_double(mc.thePlayer.posY) - 1;
         }
 
-        BlockPos hitPos = hit.getBlockPos();
+        // The real clicked block is the support. Do not invent a replacement
+        // support position at bridgeY when the crosshair hit another height.
+        BlockPos support = hit.getBlockPos();
+        if (support.getY() != bridgeY) return false;
+
         EnumFacing direction = hit.sideHit;
-        BlockPos target = new BlockPos(
-                hitPos.getX() + direction.getFrontOffsetX(),
-                bridgeY,
-                hitPos.getZ() + direction.getFrontOffsetZ());
+        BlockPos target = support.offset(direction);
+        if (target.getY() != bridgeY) return false;
 
         if (!mc.theWorld.isAirBlock(target)
                 && !mc.theWorld.getBlockState(target).getBlock().isReplaceable(mc.theWorld, target)) {
             return false;
         }
 
-        // Resolve the support at the same fixed Y, and click its face toward target.
-        BlockPos support = new BlockPos(
-                target.getX() - direction.getFrontOffsetX(),
-                bridgeY,
-                target.getZ() - direction.getFrontOffsetZ());
-
         if (mc.theWorld.isAirBlock(support)) return false;
         if (!mc.theWorld.getBlockState(support).getBlock().isSideSolid(mc.theWorld, support, direction)) {
             return false;
         }
 
-        Vec3 clickVec = new Vec3(
-                support.getX() + 0.5D + direction.getFrontOffsetX() * 0.5D,
-                support.getY() + 0.5D + direction.getFrontOffsetY() * 0.5D,
-                support.getZ() + 0.5D + direction.getFrontOffsetZ() * 0.5D);
-
+        // Use the actual crosshair intersection point on the clicked face.
+        Vec3 clickVec = hit.hitVec;
         double reach = mc.playerController.getBlockReachDistance();
         if (mc.thePlayer.getPositionEyes(1.0F).distanceTo(clickVec) > reach) return false;
 
@@ -155,7 +146,6 @@ public class FastBuilder {
     public static int getTargetCps() { return targetCps; }
     public static int getResponseDelayMs() { return responseDelayMs; }
     public static int getPlacementDelayTicks() { return placementDelayTicks; }
-    public static boolean isRandomCps() { return randomCps; }
 
     public static void setEnabled(boolean value) {
         enabled = value;
@@ -166,18 +156,24 @@ public class FastBuilder {
             bridgeY = Integer.MIN_VALUE;
         }
     }
-    public static void setTargetCps(int value) { targetCps = Math.max(1, Math.min(100, value)); }
-    public static void setResponseDelayMs(int value) { responseDelayMs = Math.max(0, Math.min(100, value)); }
-    public static void setPlacementDelayTicks(int value) { placementDelayTicks = Math.max(0, Math.min(4, value)); }
-    public static void setRandomCps(boolean value) { randomCps = value; }
+
+    public static void setTargetCps(int value) { targetCps = clamp(value, 1, 30); }
+    public static void setResponseDelayMs(int value) { responseDelayMs = clamp(value, 0, 100); }
+    public static void setPlacementDelayTicks(int value) { placementDelayTicks = clamp(value, 0, 4); }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
 
     public static void saveSettings() {
         if (config == null) return;
+        targetCps = clamp(targetCps, 1, 30);
+        responseDelayMs = clamp(responseDelayMs, 0, 100);
+        placementDelayTicks = clamp(placementDelayTicks, 0, 4);
         config.get("General", "enabled", false).set(enabled);
-        config.get("General", "targetCps", "12").set(targetCps);
-        config.get("General", "responseDelayMs", "0").set(responseDelayMs);
-        config.get("General", "placementDelayTicks", "0").set(placementDelayTicks);
-        config.get("General", "randomCps", false).set(randomCps);
+        config.get("General", "targetCps", 12).set(targetCps);
+        config.get("General", "responseDelayMs", 0).set(responseDelayMs);
+        config.get("General", "placementDelayTicks", 0).set(placementDelayTicks);
         config.save();
     }
 }
