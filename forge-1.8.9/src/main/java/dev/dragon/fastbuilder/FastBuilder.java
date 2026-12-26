@@ -19,7 +19,7 @@ import net.minecraft.util.Vec3;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-@Mod(modid = FastBuilder.MODID, name = "Fast Builder", version = "1.0.0", clientSideOnly = true, acceptableRemoteVersions = "*")
+@Mod(modid = FastBuilder.MODID, name = "Dragon Speed Placer", version = "1.0.0", clientSideOnly = true, acceptableRemoteVersions = "*")
 public class FastBuilder {
     public static final String MODID = "fastbuilder";
     private static KeyBinding toggleKey;
@@ -68,7 +68,7 @@ public class FastBuilder {
             nextPlaceAt = 0L;
             saveSettings();
             mc.thePlayer.addChatMessage(new net.minecraft.util.ChatComponentText(
-                    "Fast Builder: " + (enabled ? "§aON" : "§cOFF")));
+                    "Dragon Speed Placer: " + (enabled ? "§aON" : "§cOFF")));
         }
         while (menuKey.isPressed()) {
             if (mc.currentScreen == null) mc.displayGuiScreen(new FastBuilderScreen());
