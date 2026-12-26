@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "speedbuild",
   "version": "${version}",
-  "name": "Fast Builder",
+  "name": "Dragon Speed Placer",
   "description": "An independent client-side block placement helper with configurable pacing controls.",
   "authors": ["Dragon"],
   "contact": { "sources": "https://github.com/Dragon3123341243/SpeedBuild" },
