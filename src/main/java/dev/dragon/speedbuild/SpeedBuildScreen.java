@@ -38,7 +38,7 @@ public final class SpeedBuildScreen extends Screen {
         slider(context, mouseX, mouseY, 1, 96, "Placement Delay", SpeedBuildClient.CONFIG.delayTicks,
                 0, 4, " ticks");
         slider(context, mouseX, mouseY, 2, 151, "Target CPS", SpeedBuildClient.CONFIG.targetCps,
-                1, 100, " CPS");
+                1, 30, " CPS");
         slider(context, mouseX, mouseY, 3, 206, "Response Delay", SpeedBuildClient.CONFIG.responseDelayMs,
                 0, 100, " ms");
         slider(context, mouseX, mouseY, 4, 261, "Anti-Ghost Timeout", SpeedBuildClient.CONFIG.confirmTimeoutMs,
@@ -46,8 +46,6 @@ public final class SpeedBuildScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, "SMART CHECK  " + (SpeedBuildClient.CONFIG.smartTargetCheck ? "ON" : "OFF"),
                 left + 18, top + 319, SpeedBuildClient.CONFIG.smartTargetCheck ? 0xFF55E6A5 : 0xFF9AA0AA);
-        context.drawTextWithShadow(textRenderer, "RANDOM CPS  " + (SpeedBuildClient.CONFIG.randomizeCps ? "ON" : "OFF"),
-                left + 185, top + 319, SpeedBuildClient.CONFIG.randomizeCps ? 0xFF55E6A5 : 0xFF9AA0AA);
         context.drawTextWithShadow(textRenderer, "Drag to change; mouse wheel = 1-step precision",
                 left + 18, top + 341, 0xFF7F8A9D);
         super.render(context, mouseX, mouseY, delta);
@@ -90,7 +88,7 @@ public final class SpeedBuildScreen extends Screen {
     }
 
     private int sliderMax(int slider) {
-        return switch (slider) { case 1 -> 4; case 2, 3 -> 100; default -> 1000; };
+        return switch (slider) { case 1 -> 4; case 2 -> 30; case 3 -> 100; default -> 1000; };
     }
 
     private int sliderValue(int slider, double mouseX) {
@@ -143,9 +141,8 @@ public final class SpeedBuildScreen extends Screen {
             return true;
         }
 
-        if (y >= 308 && y <= 335) {
-            if (mouseX < left + WIDTH / 2) SpeedBuildClient.CONFIG.smartTargetCheck = !SpeedBuildClient.CONFIG.smartTargetCheck;
-            else SpeedBuildClient.CONFIG.randomizeCps = !SpeedBuildClient.CONFIG.randomizeCps;
+        if (y >= 308 && y <= 335 && mouseX < left + WIDTH - 14) {
+            SpeedBuildClient.CONFIG.smartTargetCheck = !SpeedBuildClient.CONFIG.smartTargetCheck;
             SpeedBuildClient.saveConfig();
             return true;
         }
