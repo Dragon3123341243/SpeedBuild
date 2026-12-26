@@ -16,7 +16,6 @@ public final class SpeedBuildConfig {
     public boolean defaultEnabled = false;
     public int delayTicks = 1;
     public int targetCps = 12;
-    public boolean randomizeCps = false;
     public boolean onlyBlocks = true;
     public boolean smartTargetCheck = true;
     public int responseDelayMs = 15;
@@ -27,7 +26,7 @@ public final class SpeedBuildConfig {
 
     public void normalize() {
         delayTicks = clamp(delayTicks, 0, 4);
-        targetCps = clamp(targetCps, 1, 100);
+        targetCps = clamp(targetCps, 1, 30);
         responseDelayMs = clamp(responseDelayMs, 0, 100);
         confirmTimeoutMs = clamp(confirmTimeoutMs, 0, 1000);
     }
