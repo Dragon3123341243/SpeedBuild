@@ -13,7 +13,7 @@ apply plugin: 'net.minecraftforge.gradle.forge'
 
 version = "1.0.0"
 group = "dev.dragon.fastbuilder"
-archivesBaseName = "Fast-Builder-1.8.9"
+archivesBaseName = "Dragon-Speed-Placer-1.8.9-Forge"
 
 sourceCompatibility = targetCompatibility = '1.8'
 
