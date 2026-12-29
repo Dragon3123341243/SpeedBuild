@@ -1,16 +1,13 @@
 package dev.dragon.speedbuild;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-/**
- * Tracks each pending placement by destination and clicked face.
- * A server update confirms the destination and releases its pending entries.
- */
+/** Tracks pending vanilla block placements until the server confirms them. */
 public final class PlacementTracker {
     private record PlacementKey(long position, Direction side) {}
 
@@ -28,15 +25,12 @@ public final class PlacementTracker {
         pending.put(new PlacementKey(pos.asLong(), side), now);
     }
 
-    /** Called only for a server block-update packet, never for local prediction. */
     public void confirm(BlockPos pos) {
         long packed = pos.asLong();
         pending.keySet().removeIf(key -> key.position() == packed);
     }
 
-    public void clear() {
-        pending.clear();
-    }
+    public void clear() { pending.clear(); }
 
     private void prune(long now, long timeoutMs) {
         Iterator<Map.Entry<PlacementKey, Long>> iterator = pending.entrySet().iterator();
