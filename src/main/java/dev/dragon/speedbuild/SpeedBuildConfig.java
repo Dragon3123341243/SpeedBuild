@@ -2,7 +2,7 @@ package dev.dragon.speedbuild;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -42,7 +42,7 @@ public final class SpeedBuildConfig {
                 }
             }
         } catch (Exception exception) {
-            SpeedBuildClient.LOGGER.error("Could not read SpeedBuild config; using defaults", exception);
+            SpeedBuildClient.LOGGER.error("Could not read Dragon Speed Placer config; using defaults", exception);
         }
         SpeedBuildConfig config = new SpeedBuildConfig();
         config.save();
@@ -56,12 +56,12 @@ public final class SpeedBuildConfig {
             Files.createDirectories(path.getParent());
             Files.writeString(path, GSON.toJson(this), StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            SpeedBuildClient.LOGGER.error("Could not save SpeedBuild config", exception);
+            SpeedBuildClient.LOGGER.error("Could not save Dragon Speed Placer config", exception);
         }
     }
 
     private static Path getPath() {
-        return MinecraftClient.getInstance().runDirectory.toPath().resolve("config").resolve(FILE_NAME);
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve(FILE_NAME);
     }
 
     private static int clamp(int value, int min, int max) {
