@@ -8,12 +8,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.core.BlockPos;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,14 +34,14 @@ public final class SpeedBuildClient implements ClientModInitializer {
         CONFIG = SpeedBuildConfig.load();
         enabled = CONFIG.defaultEnabled;
         KeyMapping.Category category = KeyMapping.Category.register(
-                ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"));
+                Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.speedbuild.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
+                "key.speedbuild.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
         menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.speedbuild.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+                "key.speedbuild.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RIGHT_SHIFT, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(SpeedBuildClient::onClientTick);
-        HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(MOD_ID, "status"),
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "status"),
                 SpeedBuildClient::renderHud);
         LOGGER.info("Dragon Speed Placer initialized (default state: {})", enabled ? "ON" : "OFF");
     }
@@ -51,7 +50,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
         clientTick++;
         while (toggleKey.consumeClick()) setEnabledFromMenu(!enabled);
         while (menuKey.consumeClick()) {
-            if (client.screen == null) client.setScreen(new SpeedBuildScreen());
+            if (client.gui.screen() == null) client.gui.setScreen(new SpeedBuildScreen());
         }
     }
 
@@ -59,7 +58,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
 
     public static boolean shouldHandle(Minecraft client) {
         if (!enabled || client.player == null || client.level == null || client.gameMode == null) return false;
-        if (client.screen != null || !client.options.keyUse.isDown()) return false;
+        if (client.gui.screen() != null || !client.options.keyUse.isDown()) return false;
         if (client.player.isUsingItem()) return false;
         return client.player.getMainHandItem().getItem() instanceof BlockItem;
     }
@@ -71,14 +70,12 @@ public final class SpeedBuildClient implements ClientModInitializer {
 
         long now = System.currentTimeMillis();
         BlockPos placementPos = hit.getBlockPos().relative(hit.getDirection());
-
         if (CONFIG.delayTicks > 0 && clientTick - lastPlaceTick < CONFIG.delayTicks) return false;
 
         int cps = Math.max(1, Math.min(30, CONFIG.targetCps));
         long cpsIntervalMs = (1000L + cps - 1L) / cps;
         long minimumIntervalMs = Math.max(cpsIntervalMs, CONFIG.responseDelayMs);
         if (now < nextAllowedPlaceMs) return false;
-
         if (CONFIG.preventGhostSpam && CONFIG.smartTargetCheck
                 && TRACKER.isPending(placementPos, hit.getDirection(), now, CONFIG.confirmTimeoutMs)) return false;
 
@@ -93,7 +90,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
 
     private static void renderHud(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
-        if (!CONFIG.showHudText || client.player == null || client.options.hideGui) return;
+        if (!CONFIG.showHudText || client.player == null) return;
         String label = "Dragon Speed Placer " + (enabled ? "ON" : "OFF");
         int color = enabled ? 0xFF55E6A5 : 0xFF9AA0AA;
         int x = 8, y = 8;
@@ -107,8 +104,8 @@ public final class SpeedBuildClient implements ClientModInitializer {
         TRACKER.clear();
         Minecraft client = Minecraft.getInstance();
         if (CONFIG.showActionBarOnToggle && client.player != null) {
-            client.player.displayClientMessage(Component.literal(
-                    "Dragon Speed Placer: " + (enabled ? "§aON" : "§cOFF")), true);
+            client.player.sendSystemMessage(Component.literal(
+                    "Dragon Speed Placer: " + (enabled ? "ON" : "OFF")));
         }
     }
 
