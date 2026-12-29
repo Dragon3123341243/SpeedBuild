@@ -15,7 +15,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.BlockHitResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.lwjgl.glfw.GLFW;
 
 public final class SpeedBuildClient implements ClientModInitializer {
     public static final String MOD_ID = "speedbuild";
@@ -39,7 +38,7 @@ public final class SpeedBuildClient implements ClientModInitializer {
         toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.speedbuild.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
         menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.speedbuild.menu", InputConstants.Type.KEYBOARD, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+                "key.speedbuild.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(SpeedBuildClient::onClientTick);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "status"),
