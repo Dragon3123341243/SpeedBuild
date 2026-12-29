@@ -3,7 +3,7 @@
   "id": "speedbuild",
   "version": "${version}",
   "name": "Dragon Speed Placer",
-  "description": "An independent client-side block placement helper with configurable pacing controls.",
+  "description": "Dragon Speed Placer — an independent client-side block placement helper with configurable pacing controls.",
   "authors": ["Dragon"],
   "contact": { "sources": "https://github.com/Dragon3123341243/SpeedBuild" },
   "license": "All Rights Reserved",
@@ -11,9 +11,9 @@
   "entrypoints": { "client": ["dev.dragon.speedbuild.SpeedBuildClient"] },
   "mixins": ["speedbuild.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.18.5",
-    "minecraft": "~1.21.11",
-    "java": ">=21",
-    "fabric-api": "*"
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": ">=0.170.1"
   }
 }
